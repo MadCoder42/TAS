@@ -531,6 +531,9 @@
     bindPair('#retriesR', '#retries', () => S.retries, (v) => { S.retries = Math.max(0, Math.min(20, Math.round(v))); });
     bindCheck('#explicit', () => S.explicit, (v) => { S.explicit = v; });
     bindCheck('#overlap', () => S.overlap, (v) => { S.overlap = v; });
+    const th = $('#thinking');
+    th.value = ({ min: 'low', low: 'low', medium: 'medium' })[S.thinking] || 'default';
+    th.addEventListener('change', () => { S.thinking = th.value; touch(); });
     $('#extra').value = S.extra;
     $('#extra').addEventListener('input', (e) => { S.extra = e.target.value; touch(); });
 

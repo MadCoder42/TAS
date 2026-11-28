@@ -39,15 +39,25 @@ https://aistudio.google.com/apikey and press *Fetch models*.
 | File | Role |
 |---|---|
 | `inject.js` | MAIN-world hook of `fetch` / `XMLHttpRequest`. Sees the signed timedtext response the player already received and forwards it. |
-| `lib/captions.js` | **Timedtext to SRT.** Parses YouTube `pb3`/`json3` (incl. ASR rolling captions with `aAppend` newline events and overlapping durations), srv1/srv3 XML, TTML, VTT, SRT, generic JSON; builds SRT. |
+| `lib/captions.js` | **Timedtext to SRT, and the model wire format.** Parses YouTube `pb3`/`json3` (incl. ASR rolling captions with `aAppend` newline events and overlapping durations), srv1/srv3 XML, TTML, VTT, SRT, generic JSON; builds SRT. |
 | `content.js` | Ingests captures, mirrors the cached/live job, draws the overlay in a Shadow DOM (fullscreen aware, subtitle draggable per page), answers the popup. |
-| `background.js` | Translation engine: prompt, chunking, key fallback on 429, retries, cool-down, per-block persistence, pause/resume/cancel, encrypted key store. |
+| `background.js` | Translation engine: prompt, structured output, chunking, key fallback on 429, retries, cool-down, per-block persistence, pause/resume/cancel, encrypted key store. |
 | `lib/vault.js` | AES-GCM encryption with the non-extractable device key (loaded by the background only). |
 | `popup/` | Overview, subtitle-density strip, block manager, download. |
 | `options/` | Translation settings, display settings (live, draggable preview), cache. |
 
 Notes
 
+* **Wire format.** Timestamps and SRT never go to the model. Each block is sent as plain numbered lines
+  (`1: text`, numbered 1..N for that request only, a line break inside a cue written as `⏎`) and Gemini is asked, through a
+  JSON response schema, for one object `{"1": "...", ..., "N": "..."}` in which every key is required. The extension keeps
+  the mapping number -> cue, so timing is never at risk, a skipped line is a missing key that is retried on its own,
+  and input and output tokens drop. Models that reject structured output are detected and the same prompt is sent
+  without the schema (the parser also accepts plain `k: text` lines, truncated JSON and an exact-length array).
+* *Model thinking* (Settings > Behaviour): *Model default*, *Medium* or *Low*. Gemini 4 (Hydrogen, Neon, Carbon) cannot switch thinking
+  off and returns HTTP 400 for `thinkingBudget` and for level `minimal`, so only `thinkingLevel` is sent to it. Hydrogen and Neon
+  think at `high` and Carbon at `medium` when nothing is set, and thinking tokens are billed as output. If a model returns 400
+  for an optional setting (thinking, or the JSON schema), it is retried without it and the result is remembered for the session.
 * Scrolling captions are flattened: a rolling line is closed when the next one starts, repeated lines from
   2-line windows are dropped, and no cue is ever on screen once the next one begins. The overlay shows one
   sentence at a time (your sample converts to 30 clean cues). Translations cached before this fix are repaired on load.

@@ -97,6 +97,10 @@
           <div class="ctl end"><label class="switch"><input type="checkbox" id="explicit"><span></span></label></div>
         </div>
         <div class="row">
+          <div class="lab"><label for="thinking">Model thinking</label><small>Gemini thinks before it answers; those tokens are billed as output and slow each block down. Gemini 4 (Hydrogen, Neon) thinks at <em>high</em> by default and Carbon at <em>medium</em>, and none of them can switch thinking off. <em>Low</em> is the lowest level they accept and is plenty for subtitles. If a model rejects the setting, it is dropped automatically for that model.</small></div>
+          <div class="ctl"><select id="thinking"><option value="default">Model default</option><option value="medium">Medium</option><option value="low">Low (fastest, fewest tokens)</option></select></div>
+        </div>
+        <div class="row">
           <div class="lab"><label for="overlap">Overlapping context</label><small>Sends the last 3 lines of the previous block, original and translated, as context for the next one. The prompt says clearly these lines are context only and must not be translated again.</small></div>
           <div class="ctl end"><label class="switch"><input type="checkbox" id="overlap"><span></span></label></div>
         </div>
